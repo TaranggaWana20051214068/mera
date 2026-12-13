@@ -21,6 +21,11 @@ class NotificationService {
       tzdata.initializeTimeZones();
       const settings = InitializationSettings(
         android: AndroidInitializationSettings('@mipmap/ic_launcher'),
+        iOS: DarwinInitializationSettings(
+          requestAlertPermission: false,
+          requestBadgePermission: false,
+          requestSoundPermission: false,
+        ),
       );
       await _plugin.initialize(settings);
       _ready = true;
@@ -29,12 +34,25 @@ class NotificationService {
     }
   }
 
-  /// Meminta izin notifikasi (Android 13+). Mengembalikan true jika diizinkan.
+  /// Meminta izin notifikasi (Android 13+ & iOS). Mengembalikan true jika diizinkan.
   Future<bool> requestPermission() async {
     if (!_ready) return false;
     final android = _plugin.resolvePlatformSpecificImplementation<
         AndroidFlutterLocalNotificationsPlugin>();
-    return await android?.requestNotificationsPermission() ?? false;
+    if (android != null) {
+      return await android.requestNotificationsPermission() ?? false;
+    }
+    final ios = _plugin.resolvePlatformSpecificImplementation<
+        IOSFlutterLocalNotificationsPlugin>();
+    if (ios != null) {
+      return await ios.requestPermissions(
+            alert: true,
+            badge: true,
+            sound: true,
+          ) ??
+          false;
+    }
+    return false;
   }
 
   /// Menjadwalkan ulang pengingat haid & masa subur.
@@ -122,6 +140,11 @@ class NotificationService {
           channelDescription: channelDesc,
           importance: Importance.high,
           priority: Priority.high,
+        ),
+        iOS: const DarwinNotificationDetails(
+          presentAlert: true,
+          presentBadge: true,
+          presentSound: true,
         ),
       ),
       androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,

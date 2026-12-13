@@ -80,6 +80,15 @@ flutter run
    flutter build apk --release --split-per-abi
    ```
 
+### Build untuk iOS (macOS + Xcode)
+1. Clone repo di macOS lalu jalankan:
+   ```bash
+   flutter pub get
+   cd ios && pod install && cd ..
+   ```
+2. Buka `ios/Runner.xcworkspace` di **Xcode**, pilih **Runner → Signing & Capabilities**, lalu pilih **Team** (Apple ID / Apple Developer) dan ubah *Bundle Identifier* jika perlu.
+3. Jalankan ke iPhone via `flutter run --release` atau arsipkan untuk TestFlight/App Store via `flutter build ipa`.
+
 ---
 
 ## Disclaimer Medis
